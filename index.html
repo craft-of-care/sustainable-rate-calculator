@@ -1,0 +1,1357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Sustainable Rate | Craft of Care</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23AB5818'/%3E%3Ctext x='16' y='22' font-family='Georgia, serif' font-size='20' font-weight='bold' fill='white' text-anchor='middle'%3EC%3C/text%3E%3C/svg%3E">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Arvo:wght@400;700&family=Lato:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --brand-color: #AB5818;
+            --brand-light: #f5ebe4;
+            --brand-lighter: #faf7f4;
+            --text-dark: #2d2d2d;
+            --text-medium: #5a5a5a;
+            --border-color: #e0d5cc;
+            --success-green: #4a7c59;
+            --gold: #BC8B41;
+        }
+        
+        /* Animations */
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+            100% { transform: scale(1); }
+        }
+        
+        .value-updated {
+            animation: pulse 0.3s ease-out;
+        }
+        
+        body {
+            font-family: 'Lato', sans-serif;
+            background-color: var(--brand-lighter);
+            color: var(--text-dark);
+            line-height: 1.6;
+        }
+        
+        h1, h2, h3 {
+            font-family: 'Arvo', serif;
+        }
+        
+        /* Password Gate */
+        #password-gate {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--brand-lighter);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        
+        .password-container {
+            background: white;
+            padding: 2.5rem 3rem 3rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            text-align: center;
+            max-width: 420px;
+            width: 90%;
+        }
+        
+        .logo {
+            max-width: 200px;
+            height: auto;
+            margin-bottom: 1.5rem;
+        }
+        
+        .logo-header {
+            max-width: 180px;
+            height: auto;
+            margin-bottom: 0.5rem;
+        }
+        
+        .password-container h2 {
+            color: var(--brand-color);
+            margin-bottom: 0.75rem;
+            font-size: 1.5rem;
+        }
+        
+        .password-container p {
+            color: var(--text-medium);
+            margin-bottom: 1.5rem;
+            font-size: 0.95rem;
+        }
+        
+        .password-input {
+            width: 100%;
+            padding: 0.875rem 1rem;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 1rem;
+            margin-bottom: 1rem;
+            font-family: inherit;
+        }
+        
+        .password-input:focus {
+            outline: none;
+            border-color: var(--brand-color);
+        }
+        
+        .password-btn {
+            width: 100%;
+            padding: 0.875rem;
+            background: var(--brand-color);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            font-family: inherit;
+            transition: background 0.2s;
+        }
+        
+        .password-btn:hover {
+            background: #934b14;
+        }
+        
+        .password-error {
+            color: #c0392b;
+            font-size: 0.9rem;
+            margin-top: 0.5rem;
+            display: none;
+        }
+        
+        /* Main Calculator */
+        #calculator {
+            display: none;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem 4rem;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+            padding-bottom: 2rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        header h1 {
+            color: var(--brand-color);
+            font-size: 2.4rem;
+            margin-bottom: 1rem;
+        }
+        
+        .description {
+            color: var(--text-medium);
+            max-width: 600px;
+            margin: 0 auto;
+            font-size: 1.05rem;
+        }
+        
+        /* Sections */
+        .section {
+            background: white;
+            border-radius: 12px;
+            padding: 1.75rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+        
+        .section h2 {
+            color: var(--brand-color);
+            font-size: 1.3rem;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .section-icon {
+            width: 24px;
+            height: 24px;
+            flex-shrink: 0;
+        }
+        
+        .section-helper {
+            color: var(--text-medium);
+            font-size: 0.9rem;
+            font-style: italic;
+            margin-bottom: 1rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 2px solid var(--brand-light);
+        }
+        
+        /* Expense Grid */
+        .expense-header {
+            display: grid;
+            grid-template-columns: 1fr 120px 120px;
+            gap: 0.75rem;
+            padding: 0.5rem 0;
+            font-size: 0.85rem;
+            color: var(--text-medium);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .expense-row {
+            display: grid;
+            grid-template-columns: 1fr 120px 120px;
+            gap: 0.75rem;
+            padding: 0.5rem 0;
+            align-items: center;
+        }
+        
+        .expense-label {
+            padding: 0.625rem 0.75rem;
+            border: 1px solid transparent;
+            border-radius: 6px;
+            font-size: 0.95rem;
+            background: transparent;
+            font-family: inherit;
+            color: var(--text-dark);
+        }
+        
+        .expense-label:hover {
+            background: var(--brand-lighter);
+        }
+        
+        .expense-label:focus {
+            outline: none;
+            border-color: var(--brand-color);
+            background: white;
+        }
+        
+        .expense-input {
+            padding: 0.625rem 0.75rem;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 0.95rem;
+            text-align: right;
+            font-family: inherit;
+        }
+        
+        .expense-input:focus {
+            outline: none;
+            border-color: var(--brand-color);
+        }
+        
+        .expense-input::placeholder {
+            color: #bbb;
+        }
+        
+        .add-row-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            margin-top: 0.75rem;
+            padding: 0.5rem 0.875rem;
+            background: var(--brand-light);
+            color: var(--brand-color);
+            border: none;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            font-family: inherit;
+            transition: background 0.2s;
+        }
+        
+        .add-row-btn:hover {
+            background: #eddcc9;
+        }
+        
+        .remove-btn {
+            background: none;
+            border: none;
+            color: #ccc;
+            cursor: pointer;
+            font-size: 1.2rem;
+            padding: 0.25rem;
+            margin-left: 0.5rem;
+            transition: color 0.2s;
+        }
+        
+        .remove-btn:hover {
+            color: #c0392b;
+        }
+        
+        .section-total {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 1.25rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border-color);
+            font-size: 1rem;
+        }
+        
+        .section-total-label {
+            color: var(--text-medium);
+        }
+        
+        .section-total-value {
+            font-weight: 600;
+            color: var(--brand-color);
+            font-size: 1.1rem;
+        }
+        
+        /* Hours Input */
+        .hours-section {
+            background: white;
+            border: 3px solid var(--brand-color);
+            border-radius: 12px;
+            padding: 1.5rem 1.75rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 4px 12px rgba(171, 88, 24, 0.15);
+        }
+        
+        .practitioner-type-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+            margin-bottom: 1.25rem;
+            padding-bottom: 1.25rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .practitioner-select {
+            padding: 0.5rem 1rem;
+            border: 2px solid var(--brand-color);
+            border-radius: 6px;
+            font-size: 1rem;
+            font-family: inherit;
+            font-weight: 600;
+            color: var(--brand-color);
+            background: white;
+            cursor: pointer;
+        }
+        
+        .practitioner-select:focus {
+            outline: none;
+        }
+        
+        .hours-row {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        
+        .hours-label {
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: var(--brand-color);
+            font-family: 'Arvo', serif;
+        }
+        
+        .hours-input {
+            width: 90px;
+            padding: 0.75rem 1rem;
+            border: 2px solid var(--brand-color);
+            border-radius: 8px;
+            font-size: 1.3rem;
+            text-align: center;
+            font-family: 'Arvo', serif;
+            font-weight: 700;
+            color: var(--brand-color);
+            background: var(--brand-lighter);
+        }
+        
+        .hours-input:focus {
+            outline: none;
+            background: white;
+        }
+        
+        .hours-helper {
+            font-size: 0.9rem;
+            color: var(--text-medium);
+            font-style: italic;
+        }
+        
+        .adjustments-row {
+            display: flex;
+            gap: 2rem;
+            justify-content: center;
+            margin-top: 1.25rem;
+            padding-top: 1.25rem;
+            border-top: 1px solid var(--border-color);
+        }
+        
+        .adjustment-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .adjustment-label {
+            font-weight: 600;
+            color: var(--text-dark);
+            font-size: 0.95rem;
+        }
+        
+        .adjustment-input-wrap {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+        
+        .adjustment-input {
+            width: 60px;
+            padding: 0.5rem;
+            border: 2px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 1rem;
+            text-align: center;
+            font-family: inherit;
+        }
+        
+        .adjustment-input:focus {
+            outline: none;
+            border-color: var(--brand-color);
+        }
+        
+        .percent-sign {
+            color: var(--text-medium);
+            font-weight: 600;
+        }
+        
+        .adjustments-helper {
+            font-size: 0.85rem;
+            color: var(--text-medium);
+            font-style: italic;
+            text-align: center;
+            margin-top: 1rem;
+        }
+        
+        /* General Instructions */
+        .general-instructions {
+            background: var(--brand-light);
+            border-radius: 8px;
+            padding: 1rem 1.25rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .general-instructions p {
+            color: var(--text-medium);
+            font-size: 0.95rem;
+            font-style: italic;
+            text-align: center;
+            margin: 0;
+        }
+        
+        /* Reset Button */
+        .reset-section {
+            text-align: center;
+            margin-top: 1rem;
+        }
+        
+        .reset-btn {
+            background: none;
+            border: none;
+            color: var(--text-medium);
+            font-size: 0.9rem;
+            cursor: pointer;
+            text-decoration: underline;
+            font-family: inherit;
+            transition: color 0.2s;
+        }
+        
+        .reset-btn:hover {
+            color: var(--brand-color);
+        }
+        
+        /* Context Note */
+        .results-context {
+            text-align: center;
+            margin-bottom: 1rem;
+            font-size: 0.95rem;
+            color: rgba(255,255,255,0.9);
+        }
+        
+        .results-context strong {
+            font-weight: 700;
+        }
+        
+        .results-note {
+            text-align: center;
+            font-size: 0.85rem;
+            color: rgba(255,255,255,0.8);
+            margin-top: 1.5rem;
+            padding-top: 1rem;
+            border-top: 1px solid rgba(255,255,255,0.2);
+        }
+        
+        /* Results */
+        .results-section {
+            background: linear-gradient(135deg, var(--brand-color) 0%, #934b14 100%);
+            border-radius: 12px;
+            padding: 2rem;
+            color: white;
+            margin-bottom: 1.5rem;
+        }
+        
+        .results-section h2 {
+            color: white;
+            border-bottom: none;
+            margin-bottom: 1.5rem;
+            font-size: 1.4rem;
+            text-align: center;
+        }
+        
+        .results-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            align-items: start;
+        }
+        
+        .results-left {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+        }
+        
+        .monthly-total-display {
+            text-align: center;
+        }
+        
+        .monthly-total-label {
+            font-size: 0.85rem;
+            opacity: 0.85;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 0.5rem;
+        }
+        
+        .monthly-total-value {
+            font-size: 2.2rem;
+            font-weight: 700;
+            font-family: 'Arvo', serif;
+        }
+        
+        .monthly-total-note {
+            font-size: 0.8rem;
+            opacity: 0.7;
+            margin-top: 0.25rem;
+        }
+        
+        .results-right {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+        
+        .rate-item {
+            background: white;
+            padding: 1rem 1.25rem;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        .rate-item.sustainable {
+            padding: 1rem 1.25rem;
+        }
+        
+        .rate-item.ideal {
+            background: white;
+            border: 3px solid #BC8B41;
+            padding: 1.25rem 1.5rem;
+        }
+        
+        .rate-label {
+            font-size: 0.85rem;
+            color: var(--text-medium);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 0.5rem;
+        }
+        
+        .rate-item.ideal .rate-label {
+            font-size: 0.9rem;
+            color: var(--text-dark);
+            font-weight: 600;
+        }
+        
+        .rate-math {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4rem;
+            flex-wrap: wrap;
+        }
+        
+        .rate-math span {
+            color: var(--text-dark);
+        }
+        
+        .rate-operator {
+            color: var(--text-medium);
+            font-size: 1rem;
+        }
+        
+        .rate-value {
+            font-weight: 700;
+            font-family: 'Arvo', serif;
+            color: var(--brand-color);
+        }
+        
+        .rate-item.sustainable .rate-value {
+            font-size: 1.4rem;
+        }
+        
+        .rate-item.sustainable .rate-math span:not(.rate-value):not(.rate-operator) {
+            font-size: 1rem;
+        }
+        
+        .rate-item.ideal .rate-value {
+            font-size: 1.7rem;
+            color: #BC8B41;
+        }
+        
+        .rate-item.ideal .rate-math span:not(.rate-value):not(.rate-operator) {
+            font-size: 1.1rem;
+        }
+        
+        /* Download Button */
+        .download-section {
+            text-align: center;
+        }
+        
+        .download-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 1rem 2rem;
+            background: white;
+            color: var(--brand-color);
+            border: 2px solid var(--brand-color);
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+        
+        .download-btn:hover {
+            background: var(--brand-color);
+            color: white;
+        }
+        
+        /* Footer */
+        footer {
+            text-align: center;
+            margin-top: 3rem;
+            padding-top: 2rem;
+            border-top: 1px solid var(--border-color);
+            color: var(--text-medium);
+            font-size: 0.9rem;
+        }
+        
+        footer a {
+            color: var(--brand-color);
+            text-decoration: none;
+        }
+        
+        footer a:hover {
+            text-decoration: underline;
+        }
+        
+        /* Responsive */
+        @media (max-width: 700px) {
+            .expense-header,
+            .expense-row {
+                grid-template-columns: 1fr 90px 90px;
+                gap: 0.5rem;
+            }
+            
+            .expense-input,
+            .expense-label {
+                padding: 0.5rem;
+                font-size: 0.9rem;
+            }
+            
+            header h1 {
+                font-size: 1.8rem;
+            }
+            
+            .results-layout {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+            }
+            
+            .results-left {
+                padding-bottom: 1.5rem;
+                border-bottom: 1px solid rgba(255,255,255,0.2);
+            }
+            
+            .hours-row {
+                flex-direction: column;
+                align-items: center;
+                gap: 0.75rem;
+            }
+            
+            .hours-helper {
+                text-align: center;
+            }
+            
+            .adjustments-row {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            
+            .adjustment-item {
+                justify-content: center;
+            }
+            
+            .section h2 {
+                font-size: 1.15rem;
+            }
+            
+            .section-icon {
+                width: 20px;
+                height: 20px;
+            }
+            
+            .logo {
+                max-width: 160px;
+            }
+            
+            .logo-header {
+                max-width: 140px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .expense-header,
+            .expense-row {
+                grid-template-columns: 1fr 70px 70px;
+            }
+            
+            .expense-header span:first-child {
+                display: none;
+            }
+            
+            .rate-math {
+                font-size: 0.9rem;
+            }
+            
+            .rate-item.sustainable .rate-value,
+            .rate-item.ideal .rate-value {
+                font-size: 1.3rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Password Gate -->
+    <div id="password-gate">
+        <div class="password-container">
+            <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABUAAAAEACAYAAAByEdxEAAAACXBIWXMAAA7EAAAOxAGVKw4bAAAE52lUWHRYTUw6Y29tLmFkb2JlLnhtcAAAAAAAPD94cGFja2V0IGJlZ2luPSfvu78nIGlkPSdXNU0wTXBDZWhpSHpyZVN6TlRjemtjOWQnPz4KPHg6eG1wbWV0YSB4bWxuczp4PSdhZG9iZTpuczptZXRhLyc+CjxyZGY6UkRGIHhtbG5zOnJkZj0naHR0cDovL3d3dy53My5vcmcvMTk5OS8wMi8yMi1yZGYtc3ludGF4LW5zIyc+CgogPHJkZjpEZXNjcmlwdGlvbiByZGY6YWJvdXQ9JycKICB4bWxuczpBdHRyaWI9J2h0dHA6Ly9ucy5hdHRyaWJ1dGlvbi5jb20vYWRzLzEuMC8nPgogIDxBdHRyaWI6QWRzPgogICA8cmRmOlNlcT4KICAgIDxyZGY6bGkgcmRmOnBhcnNlVHlwZT0nUmVzb3VyY2UnPgogICAgIDxBdHRyaWI6Q3JlYXRlZD4yMDI1LTExLTA5PC9BdHRyaWI6Q3JlYXRlZD4KICAgICA8QXR0cmliOkV4dElkPjE2ZTRiYmQ0LTgwZjEtNGQ2OC05ZWI4LWUwYjI0Njk3N2VlZTwvQXR0cmliOkV4dElkPgogICAgIDxBdHRyaWI6RmJJZD41MjUyNjU5MTQxNzk1ODA8L0F0dHJpYjpGYklkPgogICAgIDxBdHRyaWI6VG91Y2hUeXBlPjI8L0F0dHJpYjpUb3VjaFR5cGU+CiAgICA8L3JkZjpsaT4KICAgPC9yZGY6U2VxPgogIDwvQXR0cmliOkFkcz4KIDwvcmRmOkRlc2NyaXB0aW9uPgoKIDxyZGY6RGVzY3JpcHRpb24gcmRmOmFib3V0PScnCiAgeG1sbnM6ZGM9J2h0dHA6Ly9wdXJsLm9yZy9kYy9lbGVtZW50cy8xLjEvJz4KICA8ZGM6dGl0bGU+CiAgIDxyZGY6QWx0PgogICAgPHJkZjpsaSB4bWw6bGFuZz0neC1kZWZhdWx0Jz5DcmFmdCBvZiBDYXJlIFN1YnN0YWNrIEJhbm5lciAoMTM0NCB4IDI1NiBweCkgLSAxPC9yZGY6bGk+CiAgIDwvcmRmOkFsdD4KICA8L2RjOnRpdGxlPgogPC9yZGY6RGVzY3JpcHRpb24+CgogPHJkZjpEZXNjcmlwdGlvbiByZGY6YWJvdXQ9JycKICB4bWxuczpwZGY9J2h0dHA6Ly9ucy5hZG9iZS5jb20vcGRmLzEuMy8nPgogIDxwZGY6QXV0aG9yPkthdHkgTW9ycmlzb248L3BkZjpBdXRob3I+CiA8L3JkZjpEZXNjcmlwdGlvbj4KCiA8cmRmOkRlc2NyaXB0aW9uIHJkZjphYm91dD0nJwogIHhtbG5zOnhtcD0naHR0cDovL25zLmFkb2JlLmNvbS94YXAvMS4wLyc+CiAgPHhtcDpDcmVhdG9yVG9vbD5DYW52YSAoUmVuZGVyZXIpIGRvYz1EQUc0TWFpRVhqbyB1c2VyPVVBQ1FKaE1MUlE4IGJyYW5kPUthdHkgTW9ycmlzb24mIzM5O3MgdGVhbSB0ZW1wbGF0ZT08L3htcDpDcmVhdG9yVG9vbD4KIDwvcmRmOkRlc2NyaXB0aW9uPgo8L3JkZjpSREY+CjwveDp4bXBtZXRhPgo8P3hwYWNrZXQgZW5kPSdyJz8+CegNhgAAW4ZJREFUeJzs2EEJADAMwMDWv+mqGINwpyDv7AAAAAAARO3vAAAAAACAVwxQAAAAACDLAAUAAAAAsgxQAAAAACDLAAUAAAAAsgxQAAAAACDLAAUAAAAAsgxQAAAAACDLAAUAAAAAsgxQAAAAACDLAAUAAAAAsgxQAAAAACDLAAUAAAAAsgxQAAAAACDLAAUAAAAAsgxQAAAAACDLAAUAAAAAsgxQAAAAACDLAAUAAAAAsgxQAAAAACDLAAUAAAAAsgxQAAAAACDLAAUAAAAAsgxQAAAAACDLAAUAAAAAsgxQAAAAACDLAAUAAAAAsgxQAAAAACDLAAUAAAAAsgxQAAAAACDLAAUAAAAAsgxQAAAAACDLAAUAAAAAsgxQAAAAACDLAAUAAAAAsgxQAAAAACDLAAUAAAAAsgxQAAAAACDLAAUAAAAAsgxQAAAAACDLAAUAAAAAsgxQAAAAACDLAAUAAAAAsgxQAAAAACDLAAUAAAAAsgxQAAAAACDLAAUAAAAAsgxQAAAAACDLAAUAAAAAsgxQAAAAACDrAAAA///s3Xe0HMWVx/EvSRJBrEl2gUwWyWAJMLYP2cCSYUkuu0wUGUwywbBkzJIMy2LshSUYEQ3lU8tigklrkzHsklkTDskk4QJEkkQWaP+oBoR4T3oz01090+/3Oecd/pm+9x4h9eu5XXVLDVARERERERERERFpLDVARUREREREREREpLHUABUREREREREREZHGUgNUREREREREREREGksNUBEREREREREREWksNUBFRERERERERESksdQAFRERERERERERkcZSA1REREREREREREQaSw1QERERERERERERaSw1QEVERERERERERKSx1AAVERERERERERGRxlIDVERERERERERERBpLDVARERERERERERFpLDVARUREREREREREpLHUABUREREREREREZHGUgNUul5wZhgw/1Q/cwBDgSHAbMBk4MPiZxLwGvA6MN76+EkdNYtIbwrOzAP8A+k+M4x0j/mIdH+ZCLxmffywvgpFRL4sODM7sAAwe/EzlC+ejd4DXrc+TqyvQulWwZmZgHlIf3/mA75G+vvz2XP2THzxjP0B8CbpGfs16+OkOmoWERFplxqg0hWKh/dRwIrAcsDiwKLAYqRmRDs+BV4Gnit+ngAeBh60Pr7ZYcki0sOCM8sC3yXdc0aR7jcLAXMO4PJJwAvAM6T7yn3APdbHv1dTrYgIBGcMsCrpvrUSsATpvjXPAC7/ABgHPAs8BTwA3Gt9fLKaaqWbBGcW5Yvfd0uSnq8XA0YAs7YZdiJfPGM/AzwKPAg8aX38tLOKRUREyqcGqNQiOLMksBawJrA6MBKYOWMJzwN3A7cBt1kfn8mYW0QyC87MDGwEbAFsSGp4lu0x4HrAWx8frCC+iAwywZmVAUu6f42m/Gf3V4AbgKuAG9S46n3FooJVSc/ZawCr0P5igna8R2qw3wHcDtxlfXw/Y34REZE+qQEqWQRnhgDrApsDm5DeeneT54A/AtcBt1ofP665HhEpQXDm68C+wBhg4YypHwHOAi7S/UREWhGcGUq6Z+0OfCdj6leAC4AzrY9vZMwrHQrOLEF6xt6U1PgcWm9FX/IhqRF6LXCN9fHFmusREZFBSg1QqUyx4mp9YHtgS2CueisasHeA/wIuIzVDp/T1oWI26Q9Ib9kXBN4nbYW9WrO2ROpVzPI8FNiPgW1rr8qLwDHWx4trrEFEekBwZhZgV+Ao8r6wmdYk4EzgRK3c617BmYWA7Yqf0TWX04r7gMuBK6yPr/b3oeDMSGADYCnSd4gXgeusjw9lqVJERBpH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" alt="Craft of Care" class="logo">
+            <h2>Subscriber Access</h2>
+            <p>This calculator is a perk for Craft of Care subscribers. Enter your password to continue.</p>
+            <input type="password" id="password-input" class="password-input" placeholder="Enter password" autofocus>
+            <button onclick="checkPassword()" class="password-btn">Access Calculator</button>
+            <p id="password-error" class="password-error">Incorrect password. Please try again.</p>
+        </div>
+    </div>
+
+    <!-- Calculator -->
+    <div id="calculator">
+        <header>
+            <h1>Your Sustainable Rate</h1>
+            <p class="description">As independent practitioners, we don't learn how to price our services in school. We learned to care for patients, not to calculate what it actually costs to keep our doors open.</p>
+            <p class="description" style="margin-top: 1rem;">This calculator shows you the real numbers: what it takes to stay in practice, pay yourself fairly, and build something sustainable.</p>
+            <p class="description" style="margin-top: 1rem;"><strong>Remember: Affordability without sustainability is not accessibility.</strong></p>
+            <p class="description" style="margin-top: 1rem;"><a href="https://craftofcare.substack.com/p/the-most-impactful-exercise-ive-done" target="_blank">Read more about why I created this calculator →</a></p>
+        </header>
+
+        <!-- Hours & Adjustments Input - at top -->
+        <div class="hours-section">
+            <div class="practitioner-type-row">
+                <label class="hours-label">I am a:</label>
+                <select id="practitioner-type" class="practitioner-select" onchange="togglePractitionerType()">
+                    <option value="owner">Practice Owner</option>
+                    <option value="ic">Independent Contractor</option>
+                </select>
+            </div>
+            <div class="hours-row">
+                <span class="hours-label">Billable Hours Per Month:</span>
+                <input type="number" id="hours-input" class="hours-input" value="40" min="1" oninput="calculate()">
+                <span class="hours-helper">Hours actually seeing patients—not total hours at work</span>
+            </div>
+            <div class="adjustments-row">
+                <div class="adjustment-item" id="clinic-cut-item" style="display: none;">
+                    <label class="adjustment-label">Clinic Cut:</label>
+                    <div class="adjustment-input-wrap">
+                        <input type="number" id="clinic-cut" class="adjustment-input" value="40" min="0" max="70" oninput="calculate()">
+                        <span class="percent-sign">%</span>
+                    </div>
+                </div>
+                <div class="adjustment-item">
+                    <label class="adjustment-label">Tax Rate:</label>
+                    <div class="adjustment-input-wrap">
+                        <input type="number" id="tax-rate" class="adjustment-input" value="25" min="0" max="50" oninput="calculate()">
+                        <span class="percent-sign">%</span>
+                    </div>
+                </div>
+                <div class="adjustment-item">
+                    <label class="adjustment-label">Profit Margin:</label>
+                    <div class="adjustment-input-wrap">
+                        <input type="number" id="profit-margin" class="adjustment-input" value="15" min="0" max="50" oninput="calculate()">
+                        <span class="percent-sign">%</span>
+                    </div>
+                </div>
+            </div>
+            <p class="adjustments-helper" id="adjustments-helper">These adjust your rates to account for taxes and ensure you're actually profitable, not just breaking even.</p>
+        </div>
+
+        <!-- General Instructions -->
+        <div class="general-instructions">
+            <p>Be as granular or broad as you want. Enter annual costs in the Annual column or monthly costs in the Monthly column—everything gets converted to a monthly total automatically.</p>
+        </div>
+
+        <!-- Section 1: Baseline Operating Costs -->
+        <div class="section" id="section-baseline">
+            <h2>
+                <svg class="section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="2" y="7" width="20" height="14" rx="2" ry="2"/>
+                    <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>
+                </svg>
+                Baseline Operating Costs
+            </h2>
+            <p class="section-helper">We sometimes forget it actually costs money to be in business—even before things like rent and utilities. What's your baseline cost of having the privilege to practice your craft?</p>
+            <div class="expense-header">
+                <span>Expense</span>
+                <span style="text-align: right;">Annual</span>
+                <span style="text-align: right;">Monthly</span>
+            </div>
+            <div id="baseline-rows">
+                <!-- Rows added by JS -->
+            </div>
+            <button class="add-row-btn" onclick="addRow('baseline')">+ Add Expense</button>
+            <div class="section-total">
+                <span class="section-total-label">Section Monthly Total</span>
+                <span class="section-total-value" id="baseline-total">$0.00</span>
+            </div>
+        </div>
+
+        <!-- Section 2: Monthly Overhead -->
+        <div class="section" id="section-overhead">
+            <h2>
+                <svg class="section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                    <polyline points="9 22 9 12 15 12 15 22"/>
+                </svg>
+                Monthly Overhead
+            </h2>
+            <p class="section-helper">Recurring costs that keep your practice running—rent, software, staff, etc.</p>
+            <div class="expense-header">
+                <span>Expense</span>
+                <span style="text-align: right;">Annual</span>
+                <span style="text-align: right;">Monthly</span>
+            </div>
+            <div id="overhead-rows">
+                <!-- Rows added by JS -->
+            </div>
+            <button class="add-row-btn" onclick="addRow('overhead')">+ Add Expense</button>
+            <div class="section-total">
+                <span class="section-total-label">Section Monthly Total</span>
+                <span class="section-total-value" id="overhead-total">$0.00</span>
+            </div>
+        </div>
+
+        <!-- Section 3: Personal Costs -->
+        <div class="section" id="section-personal">
+            <h2>
+                <svg class="section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+                </svg>
+                Personal Costs
+            </h2>
+            <p class="section-helper">What income do you need to take home? What's your contribution toward monthly household expenses? And what extra things help you feel supported in running your practice—house cleaning, meal prep, extra childcare?</p>
+            <div class="expense-header">
+                <span>Expense</span>
+                <span style="text-align: right;">Annual</span>
+                <span style="text-align: right;">Monthly</span>
+            </div>
+            <div id="personal-rows">
+                <!-- Rows added by JS -->
+            </div>
+            <button class="add-row-btn" onclick="addRow('personal')">+ Add Expense</button>
+            <div class="section-total">
+                <span class="section-total-label">Section Monthly Total</span>
+                <span class="section-total-value" id="personal-total">$0.00</span>
+            </div>
+        </div>
+
+        <!-- Section 4: Financial Goals -->
+        <div class="section" id="section-goals">
+            <h2>
+                <svg class="section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"/>
+                    <circle cx="12" cy="12" r="6"/>
+                    <circle cx="12" cy="12" r="2"/>
+                </svg>
+                Financial Goals
+            </h2>
+            <p class="section-helper">Debt payoff, savings, and investments you want your practice to support.</p>
+            <div class="expense-header">
+                <span>Goal</span>
+                <span style="text-align: right;">Annual</span>
+                <span style="text-align: right;">Monthly</span>
+            </div>
+            <div id="goals-rows">
+                <!-- Rows added by JS -->
+            </div>
+            <button class="add-row-btn" onclick="addRow('goals')">+ Add Goal</button>
+            <div class="section-total">
+                <span class="section-total-label">Section Monthly Total</span>
+                <span class="section-total-value" id="goals-total">$0.00</span>
+            </div>
+        </div>
+
+        <!-- Results -->
+        <div class="results-section">
+            <h2>Your Numbers</h2>
+            <p class="results-context">Based on <strong id="hours-display">40</strong> billable hours per month</p>
+            <div class="results-layout">
+                <div class="results-left">
+                    <div class="monthly-total-display">
+                        <div class="monthly-total-label">Total Monthly Expenses</div>
+                        <div class="monthly-total-value" id="total-monthly">$0</div>
+                        <div class="monthly-total-note">before financial goals</div>
+                    </div>
+                </div>
+                <div class="results-right">
+                    <div class="rate-item sustainable">
+                        <div class="rate-label">Sustainable Rate</div>
+                        <div class="rate-math">
+                            <span id="sustainable-rate-base">$0</span>
+                            <span class="rate-operator">÷</span>
+                            <span id="keep-percent-1">60%</span>
+                            <span class="rate-operator">=</span>
+                            <span class="rate-value" id="sustainable-rate">$0</span>
+                        </div>
+                    </div>
+                    <div class="rate-item ideal">
+                        <div class="rate-label">Ideal Rate</div>
+                        <div class="rate-math">
+                            <span id="ideal-rate-base">$0</span>
+                            <span class="rate-operator">÷</span>
+                            <span id="keep-percent-2">60%</span>
+                            <span class="rate-operator">=</span>
+                            <span class="rate-value" id="ideal-rate">$0</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <p class="results-note">You keep <span id="keep-percent-display">60</span>% after <span id="tax-display">25</span>% tax + <span id="profit-display">15</span>% profit</p>
+        </div>
+
+        <!-- Download -->
+        <div class="download-section">
+            <button class="download-btn" onclick="downloadPDF()">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                    <polyline points="7 10 12 15 17 10"/>
+                    <line x1="12" y1="15" x2="12" y2="3"/>
+                </svg>
+                Download Results
+            </button>
+        </div>
+
+        <!-- Reset -->
+        <div class="reset-section">
+            <button class="reset-btn" onclick="resetAll()">Clear all and start over</button>
+        </div>
+
+        <footer>
+            <p>Part of <a href="https://craftofcare.substack.com" target="_blank">Craft of Care</a></p>
+        </footer>
+    </div>
+
+    <script>
+        // Password check
+        const CORRECT_PASSWORD = 'sustainablecraft';
+        
+        function checkPassword() {
+            const input = document.getElementById('password-input').value;
+            if (input === CORRECT_PASSWORD) {
+                document.getElementById('password-gate').style.display = 'none';
+                document.getElementById('calculator').style.display = 'block';
+                sessionStorage.setItem('authenticated', 'true');
+            } else {
+                document.getElementById('password-error').style.display = 'block';
+                document.getElementById('password-input').value = '';
+            }
+        }
+        
+        document.getElementById('password-input').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') checkPassword();
+        });
+        
+        // Check if already authenticated this session
+        if (sessionStorage.getItem('authenticated') === 'true') {
+            document.getElementById('password-gate').style.display = 'none';
+            document.getElementById('calculator').style.display = 'block';
+        }
+        
+        // Default expense items
+        const defaultExpenses = {
+            baseline: [
+                'Business Licensing',
+                'Malpractice Insurance',
+                'Continuing Education',
+                'Liability Insurance',
+                'Professional Association Fees'
+            ],
+            overhead: [
+                'Accounting/Bookkeeping',
+                'Rent',
+                'Software Subscriptions',
+                'Utilities',
+                'EMR',
+                'Staff',
+                'Email/Marketing',
+                'Website'
+            ],
+            personal: [
+                'Take-Home Income Needed',
+                'Daycare/Childcare',
+                'House Cleaning',
+                'Meal Prep/Delivery'
+            ],
+            goals: [
+                'Student Loan Payments',
+                'Business Debt Payoff',
+                'Emergency Fund Savings',
+                'Retirement Contributions'
+            ]
+        };
+        
+        let rowCounter = 0;
+        
+        function togglePractitionerType() {
+            const type = document.getElementById('practitioner-type').value;
+            const clinicCutItem = document.getElementById('clinic-cut-item');
+            const adjustmentsHelper = document.getElementById('adjustments-helper');
+            const overheadHelper = document.querySelector('#section-overhead .section-helper');
+            
+            if (type === 'ic') {
+                clinicCutItem.style.display = 'flex';
+                adjustmentsHelper.textContent = 'As an IC, your rate accounts for your clinic\'s cut, then taxes and profit margin.';
+                if (overheadHelper) {
+                    overheadHelper.textContent = 'You may have fewer overhead costs as an IC—only include what you pay directly, not what the clinic covers.';
+                }
+            } else {
+                clinicCutItem.style.display = 'none';
+                adjustmentsHelper.textContent = 'These adjust your rates to account for taxes and ensure you\'re actually profitable, not just breaking even.';
+                if (overheadHelper) {
+                    overheadHelper.textContent = 'Your regular business expenses—rent, utilities, software, staff, etc.';
+                }
+            }
+            calculate();
+        }
+        
+        function createRow(section, label = '') {
+            rowCounter++;
+            const id = `row-${rowCounter}`;
+            const row = document.createElement('div');
+            row.className = 'expense-row';
+            row.id = id;
+            row.innerHTML = `
+                <div style="display: flex; align-items: center;">
+                    <input type="text" class="expense-label" value="${label}" placeholder="Expense name" data-section="${section}">
+                    <button class="remove-btn" onclick="removeRow('${id}')" title="Remove">×</button>
+                </div>
+                <input type="number" class="expense-input annual-input" placeholder="$0" min="0" step="0.01" data-section="${section}" oninput="calculate()">
+                <input type="number" class="expense-input monthly-input" placeholder="$0" min="0" step="0.01" data-section="${section}" oninput="calculate()">
+            `;
+            return row;
+        }
+        
+        function addRow(section, label = '') {
+            const container = document.getElementById(`${section}-rows`);
+            container.appendChild(createRow(section, label));
+        }
+        
+        function removeRow(id) {
+            const row = document.getElementById(id);
+            if (row) {
+                row.remove();
+                calculate();
+            }
+        }
+        
+        function initializeRows() {
+            for (const section in defaultExpenses) {
+                defaultExpenses[section].forEach(label => {
+                    addRow(section, label);
+                });
+            }
+        }
+        
+        function calculate() {
+            let baselineTotal = 0;
+            let overheadTotal = 0;
+            let personalTotal = 0;
+            let goalsTotal = 0;
+            
+            // Calculate each section
+            document.querySelectorAll('#baseline-rows .expense-row').forEach(row => {
+                const annual = parseFloat(row.querySelector('.annual-input').value) || 0;
+                const monthly = parseFloat(row.querySelector('.monthly-input').value) || 0;
+                baselineTotal += (annual / 12) + monthly;
+            });
+            
+            document.querySelectorAll('#overhead-rows .expense-row').forEach(row => {
+                const annual = parseFloat(row.querySelector('.annual-input').value) || 0;
+                const monthly = parseFloat(row.querySelector('.monthly-input').value) || 0;
+                overheadTotal += (annual / 12) + monthly;
+            });
+            
+            document.querySelectorAll('#personal-rows .expense-row').forEach(row => {
+                const annual = parseFloat(row.querySelector('.annual-input').value) || 0;
+                const monthly = parseFloat(row.querySelector('.monthly-input').value) || 0;
+                personalTotal += (annual / 12) + monthly;
+            });
+            
+            document.querySelectorAll('#goals-rows .expense-row').forEach(row => {
+                const annual = parseFloat(row.querySelector('.annual-input').value) || 0;
+                const monthly = parseFloat(row.querySelector('.monthly-input').value) || 0;
+                goalsTotal += (annual / 12) + monthly;
+            });
+            
+            const hours = parseFloat(document.getElementById('hours-input').value) || 1;
+            const practitionerType = document.getElementById('practitioner-type').value;
+            const clinicCut = practitionerType === 'ic' ? (parseFloat(document.getElementById('clinic-cut').value) || 0) / 100 : 0;
+            const taxRate = (parseFloat(document.getElementById('tax-rate').value) || 0) / 100;
+            const profitMargin = (parseFloat(document.getElementById('profit-margin').value) || 0) / 100;
+            
+            // For IC: keep (1 - clinicCut) from clinic, then (1 - tax - profit) of that
+            // For Owner: just (1 - tax - profit)
+            const clinicKeep = 1 - clinicCut;
+            const taxProfitKeep = 1 - taxRate - profitMargin;
+            const adjustmentFactor = practitionerType === 'ic' ? clinicKeep * taxProfitKeep : taxProfitKeep;
+            
+            const businessCosts = baselineTotal + overheadTotal;
+            const sustainableCosts = businessCosts + personalTotal;
+            const idealCosts = sustainableCosts + goalsTotal;
+            
+            // Base rates (break-even)
+            const sustainableRateBase = sustainableCosts / hours;
+            const idealRateBase = idealCosts / hours;
+            
+            // Adjusted rates (what to actually charge)
+            const sustainableRate = adjustmentFactor > 0 ? sustainableRateBase / adjustmentFactor : sustainableRateBase;
+            const idealRate = adjustmentFactor > 0 ? idealRateBase / adjustmentFactor : idealRateBase;
+            
+            // Update displays
+            document.getElementById('baseline-total').textContent = formatCurrency(baselineTotal);
+            document.getElementById('overhead-total').textContent = formatCurrency(overheadTotal);
+            document.getElementById('personal-total').textContent = formatCurrency(personalTotal);
+            document.getElementById('goals-total').textContent = formatCurrency(goalsTotal);
+            document.getElementById('hours-display').textContent = hours;
+            
+            const keepPercent = Math.round(adjustmentFactor * 100);
+            const taxPercentDisplay = Math.round(taxRate * 100);
+            const profitPercentDisplay = Math.round(profitMargin * 100);
+            const clinicKeepPercent = Math.round(clinicKeep * 100);
+            
+            document.getElementById('tax-display').textContent = taxPercentDisplay;
+            document.getElementById('profit-display').textContent = profitPercentDisplay;
+            document.getElementById('keep-percent-display').textContent = keepPercent;
+            document.getElementById('keep-percent-1').textContent = keepPercent + '%';
+            document.getElementById('keep-percent-2').textContent = keepPercent + '%';
+            
+            // Update the results note based on practitioner type
+            const resultsNote = document.querySelector('.results-note');
+            if (practitionerType === 'ic') {
+                resultsNote.innerHTML = `You keep <span id="keep-percent-display">${keepPercent}</span>% (${clinicKeepPercent}% from clinic × ${Math.round(taxProfitKeep * 100)}% after tax/profit)`;
+            } else {
+                resultsNote.innerHTML = `You keep <span id="keep-percent-display">${keepPercent}</span>% after <span id="tax-display">${taxPercentDisplay}</span>% tax + <span id="profit-display">${profitPercentDisplay}</span>% profit`;
+            }
+            
+            // Update base rates
+            document.getElementById('sustainable-rate-base').textContent = formatCurrency(sustainableRateBase);
+            document.getElementById('ideal-rate-base').textContent = formatCurrency(idealRateBase);
+            
+            // Update adjusted rate values with animation
+            updateWithAnimation('total-monthly', formatCurrency(sustainableCosts));
+            updateWithAnimation('sustainable-rate', formatCurrency(sustainableRate));
+            updateWithAnimation('ideal-rate', formatCurrency(idealRate));
+        }
+        
+        function updateWithAnimation(elementId, newValue) {
+            const el = document.getElementById(elementId);
+            if (el.textContent !== newValue) {
+                el.textContent = newValue;
+                el.classList.remove('value-updated');
+                void el.offsetWidth; // Trigger reflow
+                el.classList.add('value-updated');
+            }
+        }
+        
+        function formatCurrency(amount) {
+            return '$' + amount.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+        }
+        
+        function downloadPDF() {
+            const hours = document.getElementById('hours-input').value;
+            const totalMonthly = document.getElementById('total-monthly').textContent;
+            
+            let content = `YOUR SUSTAINABLE RATE REPORT\n`;
+            content += `Generated: ${new Date().toLocaleDateString()}\n`;
+            content += `${'='.repeat(50)}\n\n`;
+            
+            // Baseline Operating Costs
+            content += `BASELINE OPERATING COSTS\n`;
+            content += `${'-'.repeat(30)}\n`;
+            document.querySelectorAll('#baseline-rows .expense-row').forEach(row => {
+                const label = row.querySelector('.expense-label').value || 'Unnamed';
+                const annual = row.querySelector('.annual-input').value || '0';
+                const monthly = row.querySelector('.monthly-input').value || '0';
+                if (annual !== '0' || monthly !== '0') {
+                    content += `${label}: Annual $${annual}, Monthly $${monthly}\n`;
+                }
+            });
+            content += `Section Total: ${document.getElementById('baseline-total').textContent}\n\n`;
+            
+            // Monthly Overhead
+            content += `MONTHLY OVERHEAD\n`;
+            content += `${'-'.repeat(30)}\n`;
+            document.querySelectorAll('#overhead-rows .expense-row').forEach(row => {
+                const label = row.querySelector('.expense-label').value || 'Unnamed';
+                const annual = row.querySelector('.annual-input').value || '0';
+                const monthly = row.querySelector('.monthly-input').value || '0';
+                if (annual !== '0' || monthly !== '0') {
+                    content += `${label}: Annual $${annual}, Monthly $${monthly}\n`;
+                }
+            });
+            content += `Section Total: ${document.getElementById('overhead-total').textContent}\n\n`;
+            
+            // Personal Costs
+            content += `PERSONAL COSTS\n`;
+            content += `${'-'.repeat(30)}\n`;
+            document.querySelectorAll('#personal-rows .expense-row').forEach(row => {
+                const label = row.querySelector('.expense-label').value || 'Unnamed';
+                const annual = row.querySelector('.annual-input').value || '0';
+                const monthly = row.querySelector('.monthly-input').value || '0';
+                if (annual !== '0' || monthly !== '0') {
+                    content += `${label}: Annual $${annual}, Monthly $${monthly}\n`;
+                }
+            });
+            content += `Section Total: ${document.getElementById('personal-total').textContent}\n\n`;
+            
+            // Financial Goals
+            content += `FINANCIAL GOALS\n`;
+            content += `${'-'.repeat(30)}\n`;
+            document.querySelectorAll('#goals-rows .expense-row').forEach(row => {
+                const label = row.querySelector('.expense-label').value || 'Unnamed';
+                const annual = row.querySelector('.annual-input').value || '0';
+                const monthly = row.querySelector('.monthly-input').value || '0';
+                if (annual !== '0' || monthly !== '0') {
+                    content += `${label}: Annual $${annual}, Monthly $${monthly}\n`;
+                }
+            });
+            content += `Section Total: ${document.getElementById('goals-total').textContent}\n\n`;
+            
+            // Summary
+            const sustainableRateBase = document.getElementById('sustainable-rate-base').textContent;
+            const sustainableRateAdj = document.getElementById('sustainable-rate').textContent;
+            const idealRateBase = document.getElementById('ideal-rate-base').textContent;
+            const idealRateAdj = document.getElementById('ideal-rate').textContent;
+            const practitionerType = document.getElementById('practitioner-type').value;
+            const clinicCut = document.getElementById('clinic-cut').value;
+            const taxRate = document.getElementById('tax-rate').value;
+            const profitMargin = document.getElementById('profit-margin').value;
+            
+            content += `${'='.repeat(50)}\n`;
+            content += `SUMMARY\n`;
+            content += `${'='.repeat(50)}\n`;
+            content += `Practitioner Type: ${practitionerType === 'ic' ? 'Independent Contractor' : 'Practice Owner'}\n`;
+            content += `Billable Hours Per Month: ${hours}\n`;
+            content += `Total Monthly Expenses: ${totalMonthly}\n`;
+            if (practitionerType === 'ic') {
+                content += `Clinic Cut: ${clinicCut}%\n`;
+            }
+            content += `Tax Rate: ${taxRate}%\n`;
+            content += `Profit Margin: ${profitMargin}%\n\n`;
+            
+            let keepPercent;
+            if (practitionerType === 'ic') {
+                const clinicKeep = (100 - parseInt(clinicCut)) / 100;
+                const taxProfitKeep = (100 - parseInt(taxRate) - parseInt(profitMargin)) / 100;
+                keepPercent = Math.round(clinicKeep * taxProfitKeep * 100);
+            } else {
+                keepPercent = 100 - parseInt(taxRate) - parseInt(profitMargin);
+            }
+            
+            content += `SUSTAINABLE RATE\n`;
+            content += `  ${sustainableRateBase} ÷ ${keepPercent}% = ${sustainableRateAdj}/hour\n\n`;
+            content += `IDEAL RATE (includes financial goals)\n`;
+            content += `  ${idealRateBase} ÷ ${keepPercent}% = ${idealRateAdj}/hour\n\n`;
+            
+            if (practitionerType === 'ic') {
+                const clinicKeepPct = 100 - parseInt(clinicCut);
+                const taxProfitKeepPct = 100 - parseInt(taxRate) - parseInt(profitMargin);
+                content += `You keep ${keepPercent}% (${clinicKeepPct}% from clinic × ${taxProfitKeepPct}% after tax/profit).\n`;
+            } else {
+                content += `You keep ${keepPercent}% after ${taxRate}% tax + ${profitMargin}% profit.\n`;
+            }
+            
+            // Create and download
+            const blob = new Blob([content], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'sustainable-rate-report.txt';
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+        
+        function resetAll() {
+            if (confirm('This will clear all your entries. Are you sure?')) {
+                // Clear all expense rows
+                ['baseline', 'overhead', 'personal', 'goals'].forEach(section => {
+                    document.getElementById(`${section}-rows`).innerHTML = '';
+                });
+                // Reset practitioner type and adjustments
+                document.getElementById('practitioner-type').value = 'owner';
+                document.getElementById('clinic-cut').value = 40;
+                document.getElementById('hours-input').value = 40;
+                document.getElementById('tax-rate').value = 25;
+                document.getElementById('profit-margin').value = 15;
+                // Reset UI for practice owner
+                togglePractitionerType();
+                // Re-initialize with defaults
+                initializeRows();
+                calculate();
+            }
+        }
+        
+        // Initialize
+        initializeRows();
+        calculate();
+    </script>
+</body>
+</html>
